@@ -1,0 +1,123 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const today = new Date();
+const shows = (await getCollection('exhibitions')).sort((a, b) => +b.data.start - +a.data.start);
+const upcoming = shows.filter((s) => (s.data.end ?? s.data.start) >= today).reverse();
+const past = shows.filter((s) => (s.data.end ?? s.data.start) < today);
+const byYear = Map.groupBy(past, (s) => s.data.start.getFullYear());
+
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const dates = (s: (typeof shows)[number]) =>
+  s.data.end ? `${fmt(s.data.start)} to ${fmt(s.data.end)}` : fmt(s.data.start);
+const kind = (k: string) => k[0].toUpperCase() + k.slice(1);
+---
+
+<Base title="Exhibitions" description="Exhibitions and screenings by Carmen Tilley.">
+  <div class="wrap">
+    <h1 class="page-title">Exhibitions</h1>
+
+    {
+      upcoming.length > 0 && (
+        <section class="block" aria-labelledby="upcoming">
+          <h2 id="upcoming">Current and upcoming</h2>
+          <ul>
+            {upcoming.map((s) => (
+              <li class="show">
+                <span class="title">
+                  <span class="dot" aria-hidden="true" />
+                  {s.data.link ? <a href={s.data.link}>{s.data.title}</a> : s.data.title}
+                </span>
+                <span class="where">{s.data.venue}, {s.data.city}</span>
+                <span class="when">{dates(s)}<br />{kind(s.data.kind)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      [...byYear].map(([year, list]) => (
+        <section class="block" aria-labelledby={`y${year}`}>
+          <h2 id={`y${year}`}>{year}</h2>
+          <ul>
+            {list.map((s) => (
+              <li class="show">
+                <span class="title">{s.data.link ? <a href={s.data.link}>{s.data.title}</a> : s.data.title}</span>
+                <span class="where">{s.data.venue}, {s.data.city}</span>
+                <span class="when">{kind(s.data.kind)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .block {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 1rem clamp(24px, 4vw, 64px);
+    border-top: 1px solid var(--rule);
+    padding-block: calc(var(--space) * 2) calc(var(--space) * 6);
+  }
+
+  h2 {
+    font-size: var(--step-0);
+    color: var(--ink-soft);
+    letter-spacing: 0;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--space) * 3);
+  }
+
+  .show {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr);
+    gap: 0.25rem clamp(16px, 3vw, 40px);
+  }
+
+  .title {
+    font-size: var(--step-1);
+    line-height: 1.3;
+  }
+
+  .where,
+  .when {
+    padding-top: 0.2em;
+  }
+
+  .when {
+    color: var(--ink-soft);
+    font-size: var(--step--1);
+    padding-top: 0.45em;
+  }
+
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--signal);
+    margin-right: 0.6rem;
+    vertical-align: 0.15em;
+  }
+
+  @media (max-width: 860px) {
+    .block {
+      grid-template-columns: 1fr;
+    }
+    .show {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

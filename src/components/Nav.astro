@@ -1,0 +1,66 @@
+---
+import { site } from '../data/site';
+
+const links = [
+  { href: '/work/', label: 'Work' },
+  { href: '/exhibitions/', label: 'Exhibitions' },
+  { href: '/about/', label: 'About' },
+];
+const path = Astro.url.pathname;
+---
+
+<header class="nav wrap">
+  <a class="name" href="/" aria-current={path === '/' ? 'page' : undefined}>{site.name}</a>
+  <nav aria-label="Main">
+    <ul>
+      {
+        links.map((l) => (
+          <li>
+            <a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: calc(var(--space) * 3);
+  }
+
+  .name {
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  ul {
+    display: flex;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  nav a {
+    text-decoration: none;
+    color: var(--ink-soft);
+  }
+
+  nav a:hover,
+  nav a[aria-current='page'] {
+    color: var(--ink);
+  }
+
+  nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+  }
+</style>

@@ -1,0 +1,51 @@
+---
+import { site } from '../data/site';
+---
+
+<footer class="footer wrap">
+  <div class="contact">
+    <a class="email" href={`mailto:${site.email}`}>{site.email}</a>
+    <ul class="socials">
+      {site.socials.map((s) => (
+        <li><a href={s.href} rel="me noopener" target="_blank">{s.label}</a></li>
+      ))}
+    </ul>
+  </div>
+  <p class="small">© {new Date().getFullYear()} {site.name}, {site.location}</p>
+</footer>
+
+<style>
+  .footer {
+    margin-top: calc(var(--space) * 20);
+    padding-block: calc(var(--space) * 4) calc(var(--space) * 5);
+    border-top: 1px solid var(--rule);
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem 2rem;
+  }
+
+  .email {
+    font-size: var(--step-2);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .socials {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  .small {
+    margin: calc(var(--space) * 4) 0 0;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+</style>

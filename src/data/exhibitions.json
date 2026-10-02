@@ -1,0 +1,38 @@
+[
+  {
+    "id": "placeholder-upcoming",
+    "title": "Placeholder: upcoming group show",
+    "venue": "Venue name",
+    "city": "Bristol",
+    "start": "2026-11-14",
+    "end": "2026-12-06",
+    "kind": "group",
+    "link": "https://example.com"
+  },
+  {
+    "id": "uwe-degree-show-2026",
+    "title": "Degree Show 2026",
+    "venue": "UWE Bristol, School of Arts",
+    "city": "Bristol",
+    "start": "2026-06-05",
+    "end": "2026-06-13",
+    "kind": "degree show"
+  },
+  {
+    "id": "placeholder-screening",
+    "title": "Placeholder: screening night",
+    "venue": "Venue name",
+    "city": "Bristol",
+    "start": "2026-02-20",
+    "kind": "screening"
+  },
+  {
+    "id": "placeholder-2025",
+    "title": "Placeholder: student group show",
+    "venue": "Venue name",
+    "city": "Bristol",
+    "start": "2025-05-09",
+    "end": "2025-05-11",
+    "kind": "group"
+  }
+]

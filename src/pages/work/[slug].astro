@@ -1,0 +1,139 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const works = (await getCollection('work')).sort(
+    (a, b) => b.data.year - a.data.year || b.data.order - a.data.order,
+  );
+  return works.map((work, i) => ({
+    params: { slug: work.id },
+    props: {
+      work,
+      prev: works[i - 1] ?? works[works.length - 1],
+      next: works[i + 1] ?? works[0],
+    },
+  }));
+}
+
+interface Props {
+  work: CollectionEntry<'work'>;
+  prev: CollectionEntry<'work'>;
+  next: CollectionEntry<'work'>;
+}
+
+const { work, prev, next } = Astro.props;
+const { title, year, medium, dimensions, series, image, alt, views } = work.data;
+const { Content } = await render(work);
+const single = prev.id === work.id;
+---
+
+<Base title={title} description={`${title}, ${year}. ${medium}.`} image={image.src}>
+  <article class="wrap piece">
+    <figure class="main">
+      <Image src={image} alt={alt} widths={[800, 1400, 2000]} sizes="(max-width: 900px) 100vw, 64vw" loading="eager" />
+    </figure>
+
+    <div class="label">
+      <h1><span class="work-title">{title}</span>, {year}</h1>
+      <p class="facts">
+        {medium}
+        {dimensions && <><br />{dimensions}</>}
+        {series && <><br />From the series {series}</>}
+      </p>
+      <div class="text"><Content /></div>
+    </div>
+
+    {
+      views.length > 0 && (
+        <div class="views">
+          {views.map((v) => (
+            <figure>
+              <Image src={v.image} alt={v.alt} widths={[800, 1400, 2000]} sizes="(max-width: 900px) 100vw, 64vw" />
+              {v.caption && <figcaption>{v.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      )
+    }
+
+    <nav class="pager" aria-label="More work">
+      {!single && <a href={`/work/${prev.id}/`} rel="prev">Previous</a>}
+      <a href="/work/">All work</a>
+      {!single && <a href={`/work/${next.id}/`} rel="next">Next</a>}
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .piece {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 6vw, 96px);
+    row-gap: clamp(64px, 10vw, 160px);
+    align-items: end;
+    padding-top: calc(var(--space) * 6);
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  .main img,
+  .views img {
+    max-height: 82vh;
+    width: auto;
+  }
+
+  .label {
+    max-width: 36ch;
+  }
+
+  h1 {
+    font-size: var(--step-1);
+    letter-spacing: 0;
+    margin-bottom: calc(var(--space) * 1.5);
+  }
+
+  .facts {
+    color: var(--ink-soft);
+    font-size: var(--step--1);
+  }
+
+  .text {
+    margin-top: calc(var(--space) * 3);
+    font-size: var(--step--1);
+  }
+
+  .views {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(64px, 10vw, 160px);
+  }
+
+  figcaption {
+    padding-top: calc(var(--space) * 1.5);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  .pager {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    padding-top: calc(var(--space) * 3);
+    border-top: 1px solid var(--rule);
+  }
+
+  @media (max-width: 900px) {
+    .piece {
+      grid-template-columns: 1fr;
+      row-gap: calc(var(--space) * 4);
+    }
+    .views {
+      margin-top: calc(var(--space) * 8);
+    }
+  }
+</style>

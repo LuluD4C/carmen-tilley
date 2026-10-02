@@ -1,0 +1,90 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import WorkCard from '../../components/WorkCard.astro';
+
+const works = (await getCollection('work')).sort(
+  (a, b) => b.data.year - a.data.year || b.data.order - a.data.order,
+);
+const series = [...new Set(works.map((w) => w.data.series).filter(Boolean))] as string[];
+---
+
+<Base title="Work" description="Work by Carmen Tilley.">
+  <div class="wrap">
+    <h1 class="page-title">Work</h1>
+
+    {
+      series.length > 1 && (
+        <div class="filters" role="group" aria-label="Filter by series">
+          <button type="button" data-filter="" aria-pressed="true">All</button>
+          {series.map((s) => (
+            <button type="button" data-filter={s} aria-pressed="false">{s}</button>
+          ))}
+        </div>
+      )
+    }
+
+    <ul class="grid">
+      {works.map((w) => <WorkCard work={w} />)}
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: calc(var(--space) * -4) 0 calc(var(--space) * 6);
+  }
+
+  button {
+    font: inherit;
+    color: var(--ink-soft);
+    background: none;
+    border: 0;
+    padding: 4px 0;
+    cursor: pointer;
+  }
+
+  button:hover {
+    color: var(--ink);
+  }
+
+  button[aria-pressed='true'] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+  }
+
+  .grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(var(--space) * 12) clamp(32px, 5vw, 88px);
+  }
+
+  @media (max-width: 1100px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filters button');
+  const cards = document.querySelectorAll<HTMLLIElement>('.card');
+
+  buttons.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.filter;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      cards.forEach((c) => (c.hidden = !!f && c.dataset.series !== f));
+    }),
+  );
+</script>
